@@ -90,7 +90,7 @@ Single-page application with 4 tabs:
    - **Destination Repository URL** (required)
    - **Tenant Domain** (required)
    - **Tenant ID** (required)
-   - **Template Vars Tag** (required)
+   - **Platform Tag for Default Template Vars** (required)
    - **Pull Request Title** (required)
    - **Branch Name** (required)
 2. Add/remove products as needed (at least one required)
