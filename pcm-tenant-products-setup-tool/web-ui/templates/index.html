@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🛠️ PCM Tenants Configuration Setup</title>
+    <title>🛠️ PCM Tenants Configuration Toolkit</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -356,14 +356,11 @@
         <!-- Landing Page -->
         <div id="landingPage" class="landing-page">
             <div class="header">
-                <h1>🛠️ PCM Tenants Configuration Setup</h1>
+                <h1>🛠️ PCM Tenants Configuration Toolkit</h1>
                 <p>Automated tenant configuration management with validation</p>
             </div>
             
             <div style="padding: 40px;">
-                <h2 class="landing-title">Choose Your Action</h2>
-                <p class="landing-subtitle">Select one of the options below to get started</p>
-                
                 <div class="button-grid">
                     <div class="landing-btn active" onclick="navigateToSetup()">
                         <div class="landing-btn-icon">🆕</div>
@@ -393,8 +390,7 @@
                         <div class="landing-btn-desc">Add SSO connection configuration</div>
                     </div>
                     
-                    <div class="landing-btn disabled">
-                        <span class="coming-soon">COMING SOON</span>
+                    <div class="landing-btn active" onclick="window.location.href='/scan-all-tenants'">
                         <div class="landing-btn-icon">📊</div>
                         <div class="landing-btn-title">Scan All Tenants</div>
                         <div class="landing-btn-desc">Provides details of all the products used by Tenants</div>
@@ -406,7 +402,7 @@
         <!-- Main App (Hidden Initially) -->
         <div id="mainApp" style="display: none;">
         <div class="header">
-            <h1>🛠️ PCM Tenants Configuration Setup</h1>
+            <h1>🛠️ PCM Tenants Configuration Toolkit</h1>
             <p>Automated tenant configuration management with validation</p>
             <button onclick="backToLanding()" style="position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.2); border: 2px solid white; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">
                 ← Back
@@ -521,7 +517,7 @@
         <div id="about" class="content">
             <h2>ℹ️ About</h2>
             <div class="info-box">
-                <h3>🛠️ PCM Tenants Configuration Setup</h3>
+                <h3>🛠️ PCM Tenants Configuration Toolkit</h3>
                 <p>This tool automates the process of setting up tenant configurations by:</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
                     <li>📥 Cloning repositories</li>

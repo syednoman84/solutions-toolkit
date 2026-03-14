@@ -2,7 +2,7 @@
 
 ## Overview
 
-The PCM Tenants Configuration Setup uses a working directory to store cloned repositories and generated files. The location depends on how you run the scripts.
+The PCM Tenants Configuration Toolkit uses a working directory to store cloned repositories and generated files. The location depends on how you run the scripts.
 
 ## 🖥️ Command Line Execution
 

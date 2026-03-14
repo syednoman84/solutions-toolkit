@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Starting PCM Tenants Configuration Setup Web UI"
+echo "🚀 Starting PCM Tenants Configuration Toolkit Web UI"
 echo ""
 echo "📦 Checking dependencies..."
 

@@ -489,6 +489,63 @@ def sso_connection_run():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/scan-all-tenants')
+def scan_all_tenants():
+    return render_template('scan_all_tenants.html')
+
+SCAN_OUTPUT_DIR = RESULTS_DIR / 'scan'
+
+@app.route('/api/scan-tenants/run', methods=['POST'])
+def scan_tenants_run():
+    data = request.json or {}
+    limit = str(data.get('limit', 1000))
+    cleanup = str(data.get('cleanup', True)).lower()
+
+    script = SCRIPTS_DIR / 'tenant_product_analyzer.py'
+    if not script.exists():
+        return jsonify({'error': 'tenant_product_analyzer.py not found'}), 404
+
+    SCAN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    try:
+        result = subprocess.run(
+            ['python3', str(script), limit, cleanup, str(SCAN_OUTPUT_DIR)],
+            cwd=str(BASE_DIR),
+            capture_output=True,
+            text=True,
+            timeout=600
+        )
+        return jsonify({
+            'stdout': result.stdout,
+            'stderr': result.stderr,
+            'returncode': result.returncode
+        })
+    except subprocess.TimeoutExpired:
+        return jsonify({'error': 'Script execution timed out (10 min limit)'}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/scan-tenants/results/<report_type>', methods=['GET'])
+def scan_tenants_results(report_type):
+    file_map = {
+        'definitions': SCAN_OUTPUT_DIR / 'product_definitions.json',
+        'count': SCAN_OUTPUT_DIR / 'products_count_by_tenant.txt',
+        'types': SCAN_OUTPUT_DIR / 'product_type_count_by_tenant.txt'
+    }
+
+    filepath = file_map.get(report_type)
+    if not filepath:
+        return jsonify({'error': 'Invalid report type'}), 400
+
+    if not filepath.exists():
+        return jsonify({'error': f'Report not found. Run the scan first.'}), 404
+
+    try:
+        content = filepath.read_text(encoding='utf-8')
+        return jsonify({'content': content, 'filename': filepath.name})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/api/readme', methods=['GET'])
 def get_readme():
     readme_file = BASE_DIR / 'README.md'
@@ -502,6 +559,6 @@ def get_readme():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    print("🚀 Starting PCM Tenants Configuration Setup Web UI")
+    print("🚀 Starting PCM Tenants Configuration Toolkit Web UI")
     print("📍 Open http://localhost:5000 in your browser")
     app.run(debug=True, host='0.0.0.0', port=5000)

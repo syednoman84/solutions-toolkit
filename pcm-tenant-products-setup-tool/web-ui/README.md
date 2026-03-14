@@ -1,4 +1,4 @@
-# 🌐 PCM Tenants Configuration Setup - Web UI
+# 🌐 PCM Tenants Configuration Toolkit - Web UI
 
 A Flask-based web interface for managing PCM tenant configurations.
 

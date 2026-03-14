@@ -1,6 +1,6 @@
 # Scripts Directory
 
-This directory contains all Python automation scripts for PCM Tenants Configuration Setup.
+This directory contains all Python automation scripts for PCM Tenants Configuration Toolkit.
 
 ## Scripts
 

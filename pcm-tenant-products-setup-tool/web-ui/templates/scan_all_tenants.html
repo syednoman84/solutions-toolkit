@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Scan All Tenants</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #075985 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.1em; }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 1em;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .content { padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2, 132, 199, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7 0%, #075985 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .progress-text {
+            margin-top: 10px;
+            color: #495057;
+            font-size: 0.95em;
+        }
+        .result-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            margin-top: 25px;
+            overflow: hidden;
+        }
+        .result-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #6c757d;
+            border-right: 1px solid #e9ecef;
+        }
+        .result-tab:last-child { border-right: none; }
+        .result-tab:hover { background: #e9ecef; }
+        .result-tab.active {
+            background: white;
+            color: #0369a1;
+            border-bottom: 3px solid #0284c7;
+        }
+        .result-content {
+            border: 2px solid #e9ecef;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 20px;
+            background: white;
+            min-height: 200px;
+        }
+        .result-panel {
+            display: none;
+        }
+        .result-panel.active {
+            display: block;
+        }
+        .result-output {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+        .result-placeholder {
+            text-align: center;
+            color: #adb5bd;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+        .accordion-controls {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 8px;
+        }
+        .accordion-controls button {
+            padding: 5px 14px;
+            border: 1px solid #0284c7;
+            border-radius: 5px;
+            background: white;
+            color: #0284c7;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .accordion-controls button:hover { background: #e7f3ff; }
+        .repo-accordion {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            overflow: hidden;
+        }
+        .repo-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            background: #f8f9fa;
+            cursor: pointer;
+            user-select: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #495057;
+            transition: background 0.2s;
+        }
+        .repo-header:hover { background: #e9ecef; }
+        .repo-header .chevron {
+            margin-right: 10px;
+            transition: transform 0.2s;
+            font-size: 0.75em;
+        }
+        .repo-header.open .chevron { transform: rotate(90deg); }
+        .repo-header .product-count {
+            margin-left: auto;
+            font-weight: normal;
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+        .repo-body {
+            display: none;
+            padding: 12px 14px;
+            background: #fdfdfd;
+            border-top: 1px solid #e9ecef;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82em;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            color: #333;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .repo-body.open { display: block; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 1.8em; }
+            .back-btn { position: static; margin-bottom: 15px; width: 100%; display: block; text-align: center; }
+            .content { padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            .form-group input, .form-group select { font-size: 16px; }
+            .result-tabs { flex-direction: column; }
+            .result-tab { border-right: none; border-bottom: 1px solid #e9ecef; }
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.5em; }
+            .content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn">← Back to Home</a>
+            <h1>📊 Scan All Tenants</h1>
+            <p>Scan all tenant repositories and analyze product configurations</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> This tool scans all tenant repositories in the <code>odx-platform-configs</code> organization,
+                extracts product definitions, and generates three reports: a detailed JSON report, a product count summary by tenant,
+                and a product type breakdown by tenant. Requires <code>gh</code> CLI authenticated with GitHub Enterprise.
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🔢 Repository Limit</label>
+                    <input type="number" id="repoLimit" value="1000" min="1" max="5000" placeholder="Max repos to scan">
+                </div>
+                <div class="form-group">
+                    <label>🧹 Cleanup Cloned Repos</label>
+                    <select id="cleanup">
+                        <option value="true" selected>Yes - Delete after scanning</option>
+                        <option value="false">No - Keep cloned repos</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="scanBtn" onclick="runScan()">📊 Start Scan</button>
+
+            <div id="progressContainer" class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill">0%</div>
+                </div>
+                <div id="progressText" class="progress-text">Initializing...</div>
+            </div>
+
+            <h3 id="consoleLogHeader" style="display:none; margin-top: 30px; margin-bottom: 10px; color: #495057;">📋 Console Log</h3>
+            <div id="scanOutput" class="output" style="display:none;"></div>
+
+            <!-- Results Tabs -->
+            <div id="resultsSection" style="display:none;">
+                <h3 style="margin-top: 30px; margin-bottom: 0; color: #495057;">📁 Generated Reports</h3>
+                <div class="result-tabs">
+                    <button class="result-tab active" onclick="showResultTab('definitions')">📄 Product Definitions (JSON)</button>
+                    <button class="result-tab" onclick="showResultTab('count')">📊 Products Count by Tenant</button>
+                    <button class="result-tab" onclick="showResultTab('types')">🏷️ Product Types by Tenant</button>
+                </div>
+                <div class="result-content">
+                    <div id="panel-definitions" class="result-panel active">
+                        <div class="accordion-controls" id="accordion-controls" style="display:none;">
+                            <button onclick="toggleAllRepos(true)">▼ Expand All</button>
+                            <button onclick="toggleAllRepos(false)">▲ Collapse All</button>
+                        </div>
+                        <div id="content-definitions" class="result-output">Loading...</div>
+                    </div>
+                    <div id="panel-count" class="result-panel">
+                        <div id="content-count" class="result-output">Loading...</div>
+                    </div>
+                    <div id="panel-types" class="result-panel">
+                        <div id="content-types" class="result-output">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showResultTab(tabName) {
+            document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.result-panel').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('panel-' + tabName).classList.add('active');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function toggleRepo(header) {
+            header.classList.toggle('open');
+            header.nextElementSibling.classList.toggle('open');
+        }
+
+        function toggleAllRepos(expand) {
+            document.querySelectorAll('.repo-header').forEach(h => {
+                if (expand) {
+                    h.classList.add('open');
+                    h.nextElementSibling.classList.add('open');
+                } else {
+                    h.classList.remove('open');
+                    h.nextElementSibling.classList.remove('open');
+                }
+            });
+        }
+
+        function renderDefinitionsAccordion(jsonStr) {
+            const el = document.getElementById('content-definitions');
+            const controls = document.getElementById('accordion-controls');
+            let data;
+            try {
+                data = JSON.parse(jsonStr);
+            } catch (e) {
+                el.textContent = jsonStr;
+                controls.style.display = 'none';
+                return;
+            }
+
+            const repos = Object.keys(data).sort();
+            if (repos.length === 0) {
+                el.innerHTML = '<div style="text-align:center;color:#adb5bd;padding:30px;">No product definitions found.</div>';
+                controls.style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            for (const repo of repos) {
+                const products = data[repo];
+                const prettyJson = JSON.stringify(products, null, 2);
+                const count = products.length;
+                html += '<div class="repo-accordion">'
+                    + '<div class="repo-header" onclick="toggleRepo(this)">'
+                    + '<span class="chevron">▶</span>'
+                    + escapeHtml(repo)
+                    + '<span class="product-count">' + count + ' product' + (count !== 1 ? 's' : '') + '</span>'
+                    + '</div>'
+                    + '<div class="repo-body">' + escapeHtml(prettyJson) + '</div>'
+                    + '</div>';
+            }
+
+            el.className = '';
+            el.style.maxHeight = '600px';
+            el.style.overflowY = 'auto';
+            el.innerHTML = html;
+            controls.style.display = 'flex';
+        }
+
+        async function loadReport(type) {
+            const el = document.getElementById('content-' + type);
+            try {
+                const response = await fetch('/api/scan-tenants/results/' + type);
+                const result = await response.json();
+                if (result.error) {
+                    el.textContent = '⚠️ ' + result.error;
+                    if (type === 'definitions') {
+                        document.getElementById('accordion-controls').style.display = 'none';
+                    }
+                } else if (type === 'definitions') {
+                    renderDefinitionsAccordion(result.content);
+                } else {
+                    el.textContent = result.content;
+                }
+            } catch (error) {
+                el.textContent = '❌ Failed to load report: ' + error.message;
+            }
+        }
+
+        async function loadAllReports() {
+            const section = document.getElementById('resultsSection');
+            section.style.display = 'block';
+            await Promise.all([
+                loadReport('definitions'),
+                loadReport('count'),
+                loadReport('types')
+            ]);
+        }
+
+        async function runScan() {
+            const limit = document.getElementById('repoLimit').value;
+            const cleanup = document.getElementById('cleanup').value;
+            const scanBtn = document.getElementById('scanBtn');
+            const output = document.getElementById('scanOutput');
+            const consoleLogHeader = document.getElementById('consoleLogHeader');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            scanBtn.disabled = true;
+            scanBtn.textContent = '⏳ Scanning...';
+            output.style.display = 'none';
+            consoleLogHeader.style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            progressContainer.style.display = 'block';
+            progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const steps = [
+                { percent: 10, text: 'Fetching repository list from GitHub Enterprise...' },
+                { percent: 25, text: 'Cloning and scanning tenant repositories...' },
+                { percent: 50, text: 'Extracting product definitions...' },
+                { percent: 75, text: 'Analyzing product configurations...' },
+                { percent: 90, text: 'Generating reports...' },
+                { percent: 99, text: 'Finalizing...' }
+            ];
+
+            let currentStep = 0;
+            const updateProgress = () => {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    progressFill.style.width = step.percent + '%';
+                    progressFill.textContent = step.percent + '%';
+                    progressText.textContent = step.text;
+                    currentStep++;
+                }
+            };
+
+            try {
+                updateProgress();
+                const progressInterval = setInterval(updateProgress, 5000);
+
+                const response = await fetch('/api/scan-tenants/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ limit: parseInt(limit), cleanup: cleanup === 'true' })
+                });
+                const result = await response.json();
+                clearInterval(progressInterval);
+
+                progressFill.style.width = '100%';
+                progressFill.textContent = '100%';
+                progressText.textContent = 'Completed!';
+
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    consoleLogHeader.style.display = 'block';
+                    output.style.display = 'block';
+                    consoleLogHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    if (result.error) {
+                        output.textContent = '❌ Error: ' + result.error;
+                        alert('❌ Scan failed! Please check the logs for details.');
+                    } else {
+                        output.textContent = result.stdout;
+                        if (result.returncode !== 0 && result.stderr) {
+                            output.textContent += '\n\n❌ Errors:\n' + result.stderr;
+                            alert('❌ Scan completed with errors! Please check the logs.');
+                        } else {
+                            alert('✅ Scan completed successfully!');
+                            loadAllReports();
+                        }
+                    }
+                }, 1000);
+            } catch (error) {
+                progressContainer.style.display = 'none';
+                consoleLogHeader.style.display = 'block';
+                output.style.display = 'block';
+                output.textContent = '❌ Error: ' + error.message;
+                alert('❌ Scan failed! Please check the logs for details.');
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.textContent = '📊 Start Scan';
+            }
+        }
+    </script>
+</body>
+</html>

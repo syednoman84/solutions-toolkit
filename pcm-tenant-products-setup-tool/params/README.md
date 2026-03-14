@@ -1,6 +1,6 @@
 # Parameters Directory
 
-This directory contains configuration files for the PCM Tenants Configuration Setup.
+This directory contains configuration files for the PCM Tenants Configuration Toolkit.
 
 ## Files
 

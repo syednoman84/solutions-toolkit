@@ -1,4 +1,4 @@
-# 🛠️ PCM Tenants Configuration Setup
+# 🛠️ PCM Tenants Configuration Toolkit
 
 Automated setup scripts for creating and validating PCM tenant configurations with multiple product types.
 
