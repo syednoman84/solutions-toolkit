@@ -1,0 +1,13 @@
+# Repository Configuration File for SCS-3044
+# Lines starting with # are comments and will be ignored
+
+# Global PR Settings (required):
+PR_TITLE=Adding SSO Connection
+PR_DESCRIPTION=This PR adds SSO configuration to queueManagerUISettings.json
+COMMIT_MESSAGE=Adding SSO Connection
+
+# Repository configurations (one per line):
+# Format: repository_name, display_name, connection_name, sso_url
+#
+# Example entries:
+ODXP-DPLOY--odx-config-lsb-deploy, SSO, SerProd1-lsb-SAMLAD, /oauth2/authorization/connection26

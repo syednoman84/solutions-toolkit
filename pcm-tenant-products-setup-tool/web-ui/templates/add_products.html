@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➕ Add PCM Products for Existing Tenant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>➕</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #075985 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.1em; }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 1em;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: #6c757d;
+        }
+        .tab:hover { background: #e9ecef; }
+        .tab.active {
+            background: white;
+            color: #0369a1;
+            border-bottom: 3px solid #0284c7;
+        }
+        .content { padding: 30px; display: none; }
+        .content.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2, 132, 199, 0.4);
+        }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+        .output {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .product-row {
+            display: grid;
+            grid-template-columns: 200px 1fr 50px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .product-row select, .product-row input {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+        }
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .remove-btn:hover { background: #c82333; }
+        .add-product-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        .add-product-btn:hover { background: #218838; }
+        .products-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .products-header label { margin-bottom: 0; }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7 0%, #075985 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .progress-text {
+            margin-top: 10px;
+            color: #495057;
+            font-size: 0.95em;
+        }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 1.8em; }
+            .back-btn { position: static; margin-bottom: 15px; width: 100%; display: block; text-align: center; }
+            .tabs { flex-wrap: wrap; }
+            .tab { padding: 15px 10px; font-size: 0.9em; }
+            .content { padding: 20px; }
+            .product-row { grid-template-columns: 1fr; gap: 8px; }
+            .remove-btn { width: 100%; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            .form-group input { font-size: 16px; }
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.5em; }
+            .tab { padding: 12px 8px; font-size: 0.85em; }
+            .content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn">← Back to Home</a>
+            <h1>➕ Add PCM Products for Existing Tenant</h1>
+            <p>Add new products to an existing tenant configuration</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('setup')">🚀 Add Products</button>
+            <button class="tab" onclick="showTab('validate')">✅ Validate</button>
+            <button class="tab" onclick="showTab('summary')">📊 Summary</button>
+        </div>
+
+        <!-- Add Products Tab -->
+        <div id="setup" class="content active">
+            <h2>➕ Add New Products to Existing Tenant</h2>
+            <div class="warning-box">
+                <strong>⚠️ Note:</strong> This will only add new products under the <code>product/</code> directory.
+                It will <strong>not</strong> modify app, env, or .gitignore files. The tenant must already be set up.
+            </div>
+
+            <div class="form-group">
+                <label>📦 Destination Repository URL (Existing Tenant)</label>
+                <input type="text" id="destRepo" value="https://git.shared.linearft.tools/odx-platform-configs/ODXP-DPLOY--odx-config-tenantId-deploy.git" required>
+            </div>
+
+            <div class="form-group">
+                <label>🏷️ Template Vars Tag</label>
+                <input type="text" id="templateTag" value="tagVersion" required>
+            </div>
+
+            <div class="form-group">
+                <label>📝 Pull Request Title</label>
+                <input type="text" id="prTitle" value="SCS-XYZ Add New Products" required>
+            </div>
+
+            <div class="form-group">
+                <label>🌱 Branch Name</label>
+                <input type="text" id="branchName" value="feature/SCS-XYZ-add-products" required>
+            </div>
+
+            <div class="form-group">
+                <div class="products-header">
+                    <label>🎯 New Products to Add</label>
+                    <button class="add-product-btn" onclick="addProduct()">➕</button>
+                </div>
+                <div id="productsContainer"></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="runSetup()">➕ Add Products</button>
+
+            <div id="progressContainer" class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill">0%</div>
+                </div>
+                <div id="progressText" class="progress-text">Initializing...</div>
+            </div>
+
+            <h3 id="consoleLogHeader" style="display:none; margin-top: 30px; margin-bottom: 10px; color: #495057;">📋 Console Log</h3>
+            <div id="setupOutput" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- Validate Tab -->
+        <div id="validate" class="content">
+            <h2>✅ Validation Tools</h2>
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> Run validation scripts to verify the newly added products.
+            </div>
+
+            <button class="btn btn-success" onclick="runValidation('template_vars')">📊 Validate Template Vars</button>
+
+            <div id="validateOutput" class="output" style="display:none;"></div>
+        </div>
+
+        <!-- Summary Tab -->
+        <div id="summary" class="content">
+            <h2>📊 Product Summary</h2>
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> View all products (existing + newly added) and their definitions.
+            </div>
+
+            <button class="btn btn-primary" onclick="showSummary()">📊 Show Product Summary</button>
+
+            <div id="summaryOutput" class="output" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const productTypes = ['Consumer_CC', 'Consumer_DAO', 'SMB_DAO', 'SMB_CC', 'SMB_LOC', 'SMB_TL'];
+        let productCount = 0;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        async function loadParamsOnInit() {
+            try {
+                const response = await fetch('/api/add-products/load-params');
+                const result = await response.json();
+                if (result.params) {
+                    if (result.params.destination_repo_github_url)
+                        document.getElementById('destRepo').value = result.params.destination_repo_github_url;
+                    if (result.params.template_vars_tag)
+                        document.getElementById('templateTag').value = result.params.template_vars_tag;
+                    if (result.params.pr_title)
+                        document.getElementById('prTitle').value = result.params.pr_title;
+                    if (result.params.branchName)
+                        document.getElementById('branchName').value = result.params.branchName;
+                    if (result.products && result.products.length > 0) {
+                        result.products.forEach(p => addProduct(p.type, p.name));
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load params:', error);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadParamsOnInit);
+
+        function addProduct(type = null, name = null) {
+            productCount++;
+            const container = document.getElementById('productsContainer');
+            const row = document.createElement('div');
+            row.className = 'product-row';
+            row.id = `product-${productCount}`;
+            row.innerHTML = `
+                <select id="type-${productCount}">
+                    ${productTypes.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+                <input type="text" id="name-${productCount}" placeholder="Product Name" value="${name || ''}">
+                <button class="remove-btn" onclick="removeProduct(${productCount})">×</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeProduct(id) {
+            document.getElementById(`product-${id}`).remove();
+        }
+
+        function validateForm() {
+            const destRepo = document.getElementById('destRepo').value.trim();
+            const templateTag = document.getElementById('templateTag').value.trim();
+            const prTitle = document.getElementById('prTitle').value.trim();
+            const branchName = document.getElementById('branchName').value.trim();
+
+            if (!destRepo) { alert('⚠️ Destination Repository URL is required!'); return false; }
+            if (!templateTag) { alert('⚠️ Template Vars Tag is required!'); return false; }
+            if (!prTitle) { alert('⚠️ Pull Request Title is required!'); return false; }
+            if (!branchName) { alert('⚠️ Branch Name is required!'); return false; }
+
+            const products = [];
+            document.querySelectorAll('.product-row').forEach(row => {
+                const id = row.id.split('-')[1];
+                const name = document.getElementById(`name-${id}`).value.trim();
+                if (name) products.push(name);
+            });
+            if (products.length === 0) { alert('⚠️ At least one product is required!'); return false; }
+            return true;
+        }
+
+        function collectFormData() {
+            const products = [];
+            document.querySelectorAll('.product-row').forEach(row => {
+                const id = row.id.split('-')[1];
+                const type = document.getElementById(`type-${id}`).value;
+                const name = document.getElementById(`name-${id}`).value;
+                if (name) products.push({ type, name });
+            });
+            return {
+                destRepo: document.getElementById('destRepo').value,
+                templateTag: document.getElementById('templateTag').value,
+                prTitle: document.getElementById('prTitle').value,
+                branchName: document.getElementById('branchName').value,
+                products
+            };
+        }
+
+        async function runSetup() {
+            if (!validateForm()) return;
+
+            const output = document.getElementById('setupOutput');
+            const consoleLogHeader = document.getElementById('consoleLogHeader');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            output.style.display = 'none';
+            consoleLogHeader.style.display = 'none';
+            progressContainer.style.display = 'block';
+            progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const steps = [
+                { percent: 15, text: 'Saving configuration...' },
+                { percent: 30, text: 'Cloning destination repository...' },
+                { percent: 45, text: 'Creating feature branch...' },
+                { percent: 60, text: 'Cloning template variables repository...' },
+                { percent: 75, text: 'Creating product directories...' },
+                { percent: 85, text: 'Copying template variables...' },
+                { percent: 95, text: 'Committing and pushing changes...' },
+                { percent: 99, text: 'Creating pull request...' }
+            ];
+
+            let currentStep = 0;
+            const updateProgress = () => {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    progressFill.style.width = step.percent + '%';
+                    progressFill.textContent = step.percent + '%';
+                    progressText.textContent = step.text;
+                    currentStep++;
+                }
+            };
+
+            const data = collectFormData();
+
+            try {
+                updateProgress();
+                await fetch('/api/add-products/save-params', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const progressInterval = setInterval(updateProgress, 2000);
+                const response = await fetch('/api/add-products/run', { method: 'POST' });
+                const result = await response.json();
+                clearInterval(progressInterval);
+
+                progressFill.style.width = '100%';
+                progressFill.textContent = '100%';
+                progressText.textContent = 'Completed!';
+
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    consoleLogHeader.style.display = 'block';
+                    output.style.display = 'block';
+                    consoleLogHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    if (result.error) {
+                        output.innerHTML = `❌ Error: ${result.error}`;
+                        alert('❌ Failed! Please check the logs for details.');
+                    } else {
+                        output.innerHTML = result.stdout;
+                        if (result.returncode !== 0 && result.stderr) {
+                            output.innerHTML += '\n\n❌ Errors:\n' + result.stderr;
+                            alert('❌ Completed with errors! Please check the logs.');
+                        } else {
+                            alert('✅ Products added successfully! Please check logs for details.');
+                        }
+                    }
+                }, 1000);
+            } catch (error) {
+                progressContainer.style.display = 'none';
+                consoleLogHeader.style.display = 'block';
+                output.style.display = 'block';
+                output.innerHTML = `❌ Error: ${error.message}`;
+                alert('❌ Failed! Please check the logs for details.');
+            }
+        }
+
+        async function runValidation(type) {
+            const output = document.getElementById('validateOutput');
+            output.style.display = 'block';
+            output.innerHTML = '⏳ Running validation...\n\n';
+            try {
+                const response = await fetch(`/api/validate/${type}`, { method: 'POST' });
+                const result = await response.json();
+                output.innerHTML += result.stdout;
+                if (result.returncode !== 0 && result.stderr) {
+                    output.innerHTML += '\n\n❌ Errors:\n' + result.stderr;
+                }
+            } catch (error) {
+                output.innerHTML += `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function showSummary() {
+            const output = document.getElementById('summaryOutput');
+            output.style.display = 'block';
+            output.innerHTML = '⏳ Loading product summary...\n\n';
+            try {
+                const response = await fetch('/api/validate/summary', { method: 'POST' });
+                const result = await response.json();
+                output.innerHTML = result.stdout;
+                if (result.returncode !== 0 && result.stderr) {
+                    output.innerHTML += '\n\n❌ Errors:\n' + result.stderr;
+                }
+            } catch (error) {
+                output.innerHTML += `❌ Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

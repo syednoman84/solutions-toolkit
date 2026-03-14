@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Add SSO Connection Configuration</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #075985 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.1em; }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 1em;
+        }
+        .back-btn:hover { background: rgba(255,255,255,0.3); }
+        .content { padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #075985 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2, 132, 199, 0.4);
+        }
+        .output {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .connection-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 50px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .connection-row input {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+        .connection-row input:focus {
+            outline: none;
+            border-color: #0284c7;
+        }
+        .connection-labels {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .connection-labels span {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.85em;
+        }
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .remove-btn:hover { background: #c82333; }
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        .add-btn:hover { background: #218838; }
+        .connections-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .connections-header label { margin-bottom: 0; }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .info-box code {
+            background: #d4e6f7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7 0%, #075985 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .progress-text {
+            margin-top: 10px;
+            color: #495057;
+            font-size: 0.95em;
+        }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 1.8em; }
+            .back-btn { position: static; margin-bottom: 15px; width: 100%; display: block; text-align: center; }
+            .content { padding: 20px; }
+            .connection-row { grid-template-columns: 1fr; gap: 8px; }
+            .connection-labels { display: none; }
+            .connection-row input::placeholder { font-size: 0.85em; }
+            .remove-btn { width: 100%; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            .form-group input { font-size: 16px; }
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.5em; }
+            .content { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn">← Back to Home</a>
+            <h1>🔐 Add SSO Connection Configuration</h1>
+            <p>Add SSO connection to an existing tenant's queueManagerUISettings.json</p>
+        </div>
+
+        <div class="content">
+            <h2>🔐 Add SSO Connection to Existing Tenant</h2>
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> This will update <code>app/template_vars/queueManagerUISettings.json</code> in the
+                tenant config repo by adding entries to <code>FEATURE_CONNECTIONS</code> and
+                <code>REACT_APP_IDP_AUTHORIZATION_URLS</code>. Duplicate entries are automatically skipped.
+            </div>
+
+            <div class="form-group">
+                <label>📦 Destination Repository URL (Existing Tenant)</label>
+                <input type="text" id="destRepo" value="https://git.shared.linearft.tools/odx-platform-configs/ODXP-DPLOY--odx-config-tenantId-deploy.git" required>
+            </div>
+
+            <div class="form-group">
+                <label>📝 Pull Request Title</label>
+                <input type="text" id="prTitle" value="Adding SSO Connection" required>
+            </div>
+
+            <div class="form-group">
+                <label>💬 Commit Message</label>
+                <input type="text" id="commitMessage" value="Adding SSO Connection" required>
+            </div>
+
+            <div class="form-group">
+                <label>🌱 Branch Name</label>
+                <input type="text" id="branchName" value="feature/SCS-XYZ-sso" required>
+            </div>
+
+            <div class="form-group">
+                <label>🔗 SSO Connection</label>
+                <div class="connection-labels">
+                    <span>Display Name</span>
+                    <span>Connection Name</span>
+                    <span>SSO URL</span>
+                </div>
+                <div class="connection-row" style="grid-template-columns: 1fr 1fr 1fr;">
+                    <input type="text" id="displayName" placeholder="e.g. Velera Employee">
+                    <input type="text" id="connectionName" placeholder="e.g. SerProd1-vla-SAMLAD">
+                    <input type="text" id="ssoUrl" placeholder="e.g. /oauth2/authorization/connection7">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="runSetup()">🔐 Add SSO Connection</button>
+
+            <div id="progressContainer" class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill">0%</div>
+                </div>
+                <div id="progressText" class="progress-text">Initializing...</div>
+            </div>
+
+            <h3 id="consoleLogHeader" style="display:none; margin-top: 30px; margin-bottom: 10px; color: #495057;">📋 Console Log</h3>
+            <div id="setupOutput" class="output" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        function validateForm() {
+            const destRepo = document.getElementById('destRepo').value.trim();
+            const prTitle = document.getElementById('prTitle').value.trim();
+            const commitMessage = document.getElementById('commitMessage').value.trim();
+            const branchName = document.getElementById('branchName').value.trim();
+            const displayName = document.getElementById('displayName').value.trim();
+            const connectionName = document.getElementById('connectionName').value.trim();
+            const ssoUrl = document.getElementById('ssoUrl').value.trim();
+
+            if (!destRepo) { alert('⚠️ Destination Repository URL is required!'); return false; }
+            if (!prTitle) { alert('⚠️ Pull Request Title is required!'); return false; }
+            if (!commitMessage) { alert('⚠️ Commit Message is required!'); return false; }
+            if (!branchName) { alert('⚠️ Branch Name is required!'); return false; }
+            if (!displayName) { alert('⚠️ Display Name is required!'); return false; }
+            if (!connectionName) { alert('⚠️ Connection Name is required!'); return false; }
+            if (!ssoUrl) { alert('⚠️ SSO URL is required!'); return false; }
+            return true;
+        }
+
+        function collectFormData() {
+            return {
+                destRepo: document.getElementById('destRepo').value,
+                prTitle: document.getElementById('prTitle').value,
+                commitMessage: document.getElementById('commitMessage').value,
+                branchName: document.getElementById('branchName').value,
+                connections: [{
+                    displayName: document.getElementById('displayName').value.trim(),
+                    connectionName: document.getElementById('connectionName').value.trim(),
+                    ssoUrl: document.getElementById('ssoUrl').value.trim()
+                }]
+            };
+        }
+
+        async function runSetup() {
+            if (!validateForm()) return;
+
+            const output = document.getElementById('setupOutput');
+            const consoleLogHeader = document.getElementById('consoleLogHeader');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            output.style.display = 'none';
+            consoleLogHeader.style.display = 'none';
+            progressContainer.style.display = 'block';
+            progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const steps = [
+                { percent: 15, text: 'Saving configuration...' },
+                { percent: 35, text: 'Cloning destination repository...' },
+                { percent: 50, text: 'Creating feature branch...' },
+                { percent: 70, text: 'Updating queueManagerUISettings.json...' },
+                { percent: 85, text: 'Committing and pushing changes...' },
+                { percent: 99, text: 'Creating pull request...' }
+            ];
+
+            let currentStep = 0;
+            const updateProgress = () => {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    progressFill.style.width = step.percent + '%';
+                    progressFill.textContent = step.percent + '%';
+                    progressText.textContent = step.text;
+                    currentStep++;
+                }
+            };
+
+            const data = collectFormData();
+
+            try {
+                updateProgress();
+                await fetch('/api/sso-connection/save-params', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const progressInterval = setInterval(updateProgress, 2000);
+                const response = await fetch('/api/sso-connection/run', { method: 'POST' });
+                const result = await response.json();
+                clearInterval(progressInterval);
+
+                progressFill.style.width = '100%';
+                progressFill.textContent = '100%';
+                progressText.textContent = 'Completed!';
+
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    consoleLogHeader.style.display = 'block';
+                    output.style.display = 'block';
+                    consoleLogHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    if (result.error) {
+                        output.innerHTML = `❌ Error: ${result.error}`;
+                        alert('❌ Failed! Please check the logs for details.');
+                    } else {
+                        output.innerHTML = result.stdout;
+                        if (result.returncode !== 0 && result.stderr) {
+                            output.innerHTML += '\n\n❌ Errors:\n' + result.stderr;
+                            alert('❌ Completed with errors! Please check the logs.');
+                        } else {
+                            alert('✅ SSO connection added successfully! Please check logs for details.');
+                        }
+                    }
+                }, 1000);
+            } catch (error) {
+                progressContainer.style.display = 'none';
+                consoleLogHeader.style.display = 'block';
+                output.style.display = 'block';
+                output.innerHTML = `❌ Error: ${error.message}`;
+                alert('❌ Failed! Please check the logs for details.');
+            }
+        }
+    </script>
+</body>
+</html>
