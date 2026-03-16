@@ -493,7 +493,42 @@ def sso_connection_run():
 def scan_all_tenants():
     return render_template('scan_all_tenants.html')
 
+@app.route('/view-products-by-tenant')
+def view_products_by_tenant():
+    return render_template('view_products_by_tenant.html')
+
 SCAN_OUTPUT_DIR = RESULTS_DIR / 'scan'
+
+@app.route('/api/view-products-by-tenant/fetch', methods=['POST'])
+def fetch_tenant_products():
+    data = request.json or {}
+    tenant_id = data.get('tenantId', '').strip()
+    if not tenant_id:
+        return jsonify({'error': 'Tenant ID is required'}), 400
+
+    script = SCRIPTS_DIR / 'fetch_tenant_products.py'
+    if not script.exists():
+        return jsonify({'error': 'fetch_tenant_products.py not found'}), 404
+
+    try:
+        result = subprocess.run(
+            ['python3', str(script), tenant_id],
+            cwd=str(BASE_DIR),
+            capture_output=True,
+            text=True,
+            timeout=120
+        )
+        if result.returncode != 0:
+            error_msg = result.stderr.strip() or result.stdout.strip() or 'Script failed'
+            return jsonify({'error': error_msg}), 500
+
+        import json as json_mod
+        products = json_mod.loads(result.stdout)
+        return jsonify({'products': products})
+    except subprocess.TimeoutExpired:
+        return jsonify({'error': 'Timed out cloning/scanning the repository'}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/api/scan-tenants/run', methods=['POST'])
 def scan_tenants_run():
